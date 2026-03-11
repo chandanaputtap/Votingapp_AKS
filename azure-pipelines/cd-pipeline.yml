@@ -1,0 +1,68 @@
+trigger: none
+
+resources:
+  pipelines:
+  - pipeline: VoteCI
+    source: Voteapp_CI
+    trigger: true
+
+  - pipeline: WorkerCI
+    source: WorkerApp_CI
+    trigger: true
+
+  - pipeline: ResultCI
+    source: ResultApp_CI
+    trigger: true
+
+variables:
+  resourceGroup: AKS-proj6
+  aksCluster: votingapp-aks
+  namespace: myvoting
+  vmImageName: ubuntu-latest
+
+stages:
+- stage: Deploy
+  displayName: Deploy to AKS
+
+  jobs:
+  - job: Deploy
+    displayName: Helm Deploy
+    pool:
+      vmImage: $(vmImageName)
+
+    steps:
+    - task: KubectlInstaller@0
+      inputs:
+        kubectlVersion: latest
+
+    - task: HelmInstaller@1
+      inputs:
+        helmVersionToInstall: latest
+
+    - task: AzureCLI@2
+      displayName: Connect to AKS
+      inputs:
+        azureSubscription: azuresp_connection
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          az aks get-credentials \
+            --resource-group $(resourceGroup) \
+            --name $(aksCluster) \
+            --overwrite-existing
+
+    - script: |
+        kubectl create namespace $(namespace) --dry-run=client -o yaml | kubectl apply -f -
+      displayName: Ensure Namespace Exists
+
+    - script: |
+        echo "Vote tag   : $(resources.pipeline.VoteCI.runName)"
+        echo "Worker tag : $(resources.pipeline.WorkerCI.runName)"
+        echo "Result tag : $(resources.pipeline.ResultCI.runName)"
+
+        helm upgrade --install votingapp ./helm/votingapp \
+          --namespace $(namespace) \
+          --set voteapp.tag=$(resources.pipeline.VoteCI.runName) \
+          --set workerapp.tag=$(resources.pipeline.WorkerCI.runName) \
+          --set resultapp.tag=$(resources.pipeline.ResultCI.runName)
+      displayName: Deploy Helm Chart

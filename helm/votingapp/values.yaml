@@ -1,0 +1,49 @@
+namespace: myvoting
+
+voteapp:
+  repository: votingapp.azurecr.io/voteapp
+  tag: ""
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 80
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    averageUtilization: 70
+
+resultapp:
+  repository: votingapp.azurecr.io/resultapp
+  tag: ""
+  replicaCount: 2
+  service:
+    type: ClusterIP
+    port: 80
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    averageUtilization: 70
+
+workerapp:
+  repository: votingapp.azurecr.io/workerapp
+  tag: ""
+  replicaCount: 1
+
+redis:
+  image: redis
+  tag: "alpine"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 6379
+
+postgres:
+  image: postgres
+  tag: "15-alpine"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 5432
+  database: postgres
+  user: postgres
+  password: postgres

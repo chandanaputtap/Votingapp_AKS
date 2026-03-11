@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: votingapp-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: votingapp.rules
+      rules:
+
+        - alert: VoteAppDown
+          expr: kube_deployment_status_replicas_available{deployment="voteapp",namespace="myvoting"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Vote app is down"
+            description: "Vote app has no available pods."
+
+        - alert: ResultAppDown
+          expr: kube_deployment_status_replicas_available{deployment="resultapp",namespace="myvoting"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Result app is down"
+            description: "Result app has no available pods."
+
+        - alert: WorkerAppDown
+          expr: kube_deployment_status_replicas_available{deployment="workerapp",namespace="myvoting"} < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Worker app is down"
+            description: "Worker app has no available pods."

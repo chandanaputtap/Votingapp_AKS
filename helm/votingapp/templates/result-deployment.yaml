@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resultapp
+spec:
+  replicas: {{ .Values.resultapp.replicaCount }}
+  selector:
+    matchLabels:
+      app: resultapp
+  template:
+    metadata:
+      labels:
+        app: resultapp
+    spec:
+      containers:
+      - name: resultapp
+        image: "{{ .Values.resultapp.repository }}:{{ .Values.resultapp.tag }}"
+        ports:
+        - containerPort: 80
+        env:
+        - name: DB_HOST
+          value: db
+        - name: DB_NAME
+          value: "{{ .Values.postgres.database }}"
+        - name: DB_USER
+          value: "{{ .Values.postgres.user }}"
+        - name: DB_PASS
+          value: "{{ .Values.postgres.password }}"
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "250m"
+            memory: "256Mi"

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voteapp
+spec:
+  replicas: {{ .Values.voteapp.replicaCount }}
+  selector:
+    matchLabels:
+      app: voteapp
+  template:
+    metadata:
+      labels:
+        app: voteapp
+    spec:
+      containers:
+      - name: voteapp
+        image: "{{ .Values.voteapp.repository }}:{{ .Values.voteapp.tag }}"
+        ports:
+        - containerPort: 80
+        env:
+        - name: REDIS_HOST
+          value: redis
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "250m"
+            memory: "256Mi"
